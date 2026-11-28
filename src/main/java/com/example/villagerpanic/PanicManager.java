@@ -45,7 +45,7 @@ public final class PanicManager {
     private static void panic(Villager villager, LivingEntity attacker) {
         if (attacker != null && attacker != villager) {
             villager.setLastHurtByMob(attacker);
-            villager.getBrain().setMemoryWithReplacement(MemoryModuleType.HURT_BY_ENTITY, attacker, BRAIN_MEMORY_TICKS);
+            villager.getBrain().setMemoryWithExpiry(MemoryModuleType.HURT_BY_ENTITY, attacker, BRAIN_MEMORY_TICKS);
         }
         PANIC_TICKS.put(villager.getUUID(), PANIC_DURATION_TICKS);
         PANICKING_VILLAGERS.put(villager.getUUID(), villager);
