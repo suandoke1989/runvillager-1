@@ -1,37 +1,55 @@
 package com.example.villagerpanic;
 
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.Identifier;
+import java.util.function.Supplier;
 
-public class VillagerPanicMod implements ModInitializer {
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.npc.Villager;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
-    public static final SoundEvent VILLAGER_DEATH_CRY = SoundEvent.of(Identifier.of("villagerpanic", "goldaaa"));
+@Mod(VillagerPanicMod.MOD_ID)
+public class VillagerPanicMod {
 
-    @Override
-    public void onInitialize() {
-        Registry.register(Registries.SOUND_EVENT, Identifier.of("villagerpanic", "goldaaa"), VILLAGER_DEATH_CRY);
+    public static final String MOD_ID = "villagerpanic";
 
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-            if (amount > 0.0F && entity instanceof VillagerEntity villager && !villager.getWorld().isClient) {
-                PanicManager.spreadPanic(villager, source);
-            }
-            return true;
-        });
+    public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
+            DeferredRegister.create(Registries.SOUND_EVENT, MOD_ID);
 
-        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
-            if (entity instanceof VillagerEntity villager && !villager.getWorld().isClient) {
-                villager.getWorld().playSound(null, villager.getX(), villager.getY(), villager.getZ(),
-                        VILLAGER_DEATH_CRY, SoundCategory.NEUTRAL, 0.6F, 1.0F);
-            }
-        });
+    public static final Supplier<SoundEvent> VILLAGER_DEATH_CRY =
+            SOUND_EVENTS.register("goldaaa",
+                    () -> SoundEvent.createVariableRangeEvent(
+                            ResourceLocation.fromNamespaceAndPath(MOD_ID, "goldaaa")));
 
-        ServerTickEvents.END_SERVER_TICK.register(server -> PanicManager.tick());
+    public VillagerPanicMod(IEventBus modEventBus) {
+        SOUND_EVENTS.register(modEventBus);
+
+        NeoForge.EVENT_BUS.addListener(this::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(this::onDeath);
+        NeoForge.EVENT_BUS.addListener(this::onServerTick);
+    }
+
+    private void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof Villager villager && !villager.level().isClientSide()) {
+            PanicManager.spreadPanic(villager, event.getSource());
+        }
+    }
+
+    private void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Villager villager && !villager.level().isClientSide()) {
+            villager.level().playSound(null, villager.getX(), villager.getY(), villager.getZ(),
+                    VILLAGER_DEATH_CRY.get(), SoundSource.NEUTRAL, 0.6F, 1.0F);
+        }
+    }
+
+    private void onServerTick(ServerTickEvent.Post event) {
+        PanicManager.tick();
     }
 }

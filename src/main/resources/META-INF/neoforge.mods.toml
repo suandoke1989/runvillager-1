@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="villagerpanic"
+version="1.1.0"
+displayName="Villager Panic"
+description='''Villagers flee from danger: when one of them takes damage from a player or any other mob, it and all villagers nearby run away from the attacker. Villagers also play a death cry sound when they die.'''
+
+[[dependencies.villagerpanic]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.villagerpanic]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.22)"
+ordering="NONE"
+side="BOTH"
