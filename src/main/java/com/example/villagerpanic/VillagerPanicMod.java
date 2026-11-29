@@ -45,7 +45,7 @@ public class VillagerPanicMod {
     private void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof Villager villager && !villager.level().isClientSide()) {
             villager.level().playSound(null, villager.getX(), villager.getY(), villager.getZ(),
-                    VILLAGER_DEATH_CRY.get(), SoundSource.NEUTRAL, 0.6F, 1.0F);
+                    VILLAGER_DEATH_CRY.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         }
     }
 
